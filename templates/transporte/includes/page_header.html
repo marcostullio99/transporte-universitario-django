@@ -1,0 +1,14 @@
+<section class="page-header">
+    <div>
+        <span class="eyebrow">Painel do sistema</span>
+        <h2>{{ title }}</h2>
+        {% if description %}
+            <p>{{ description }}</p>
+        {% endif %}
+    </div>
+    {% if action_url and action_label %}
+        <div class="action-row">
+            <a class="btn btn-primary" href="{{ action_url }}">{{ action_label }}</a>
+        </div>
+    {% endif %}
+</section>

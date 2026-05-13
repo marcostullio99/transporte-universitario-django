@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir rota{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title="Excluir rota" description="Confirme a exclusao da rota." %}
+    <section class="panel">
+        <p>Tem certeza que deseja excluir a rota <strong>{{ object }}</strong>?</p>
+        <form method="post" class="action-row">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger">Confirmar exclusao</button>
+            <a class="btn btn-secondary" href="{% url 'transporte:route_list' %}">Cancelar</a>
+        </form>
+    </section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Editar parada{% else %}Nova parada{% endif %}{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title=form.instance.pk|yesno:"Editar parada,Nova parada" description="Informe a rota e a ordem da parada." %}
+    <section class="panel">
+        <form method="post" class="form-layout">
+            {% csrf_token %}
+            {% include "transporte/shared/form_fields.html" %}
+            <div class="action-row">
+                <button type="submit">Salvar</button>
+                <a class="btn btn-secondary" href="{% url 'transporte:stop_list' %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

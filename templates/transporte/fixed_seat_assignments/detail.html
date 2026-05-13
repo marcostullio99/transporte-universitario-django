@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{{ assignment }} | Assentos fixos{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title=assignment.student.full_name description="Detalhes da vinculacao de assento fixo." %}
+    <section class="panel detail-grid">
+        <dl class="detail-list">
+            <div><dt>Aluno</dt><dd>{{ assignment.student }}</dd></div>
+            <div><dt>Assento</dt><dd>{{ assignment.seat }}</dd></div>
+            <div><dt>Data inicial</dt><dd>{{ assignment.start_date|date:"d/m/Y" }}</dd></div>
+            <div><dt>Data final</dt><dd>{{ assignment.end_date|date:"d/m/Y"|default:"-" }}</dd></div>
+            <div><dt>Status</dt><dd>{% if assignment.is_active %}Ativo{% else %}Inativo{% endif %}</dd></div>
+            <div><dt>Observacoes</dt><dd>{{ assignment.notes|default:"-" }}</dd></div>
+        </dl>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{% url 'transporte:fixed_seat_assignment_list' %}">Voltar</a>
+            <a class="btn btn-primary" href="{% url 'transporte:fixed_seat_assignment_update' assignment.pk %}">Editar</a>
+            <a class="btn btn-danger" href="{% url 'transporte:fixed_seat_assignment_delete' assignment.pk %}">Excluir</a>
+        </div>
+    </section>
+{% endblock %}

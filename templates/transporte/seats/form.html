@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Editar assento{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title=seat.code description="Atualize apenas o status do assento." %}
+    <section class="panel detail-grid">
+        <dl class="detail-list">
+            <div><dt>Dupla</dt><dd>{{ seat.pair_number }}</dd></div>
+            <div><dt>Lado</dt><dd>{{ seat.get_side_display }}</dd></div>
+            <div><dt>Posicao</dt><dd>{{ seat.get_position_display }}</dd></div>
+        </dl>
+        <form method="post" class="form-layout">
+            {% csrf_token %}
+            {% include "transporte/shared/form_fields.html" %}
+            <div class="action-row">
+                <button type="submit">Salvar</button>
+                <a class="btn btn-secondary" href="{% url 'transporte:seat_list' %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

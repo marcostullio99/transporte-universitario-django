@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Nova reserva esporadica{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title="Nova reserva esporadica" description="Informe aluno, data e rota. O assento pode ser escolhido automaticamente." %}
+    <section class="panel">
+        <form method="post" class="form-layout">
+            {% csrf_token %}
+            {% include "transporte/shared/form_fields.html" %}
+            <div class="action-row">
+                <button type="submit">Reservar vaga</button>
+                <a class="btn btn-secondary" href="{% url 'transporte:sporadic_booking_list' %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+
+    {% if selected_route and selected_date %}
+        <section class="page-header" style="margin-top: 1.5rem;">
+            <div>
+                <h2>Disponibilidade do dia</h2>
+                <p>{{ selected_route.name }} em {{ selected_date|date:"d/m/Y" }}</p>
+            </div>
+        </section>
+
+        {% if daily_result and daily_result.ok %}
+            <section class="stats-grid">
+                {% for label, total in daily_summary_cards %}
+                    <article class="stat-card">
+                        <span class="badge badge-muted">{{ label }}</span>
+                        <strong>{{ total }}</strong>
+                    </article>
+                {% endfor %}
+            </section>
+
+            <section class="hero-grid" style="margin-top: 1.5rem;">
+                <article class="panel">
+                    <h3>Assentos livres no momento</h3>
+                    <p>
+                        {% for seat in daily_result.data.available_seats %}
+                            <span class="badge">{{ seat.code }}</span>
+                        {% empty %}
+                            Nenhum assento livre para esta data.
+                        {% endfor %}
+                    </p>
+                </article>
+                <article class="panel">
+                    <h3>Vagas liberadas por ausencia</h3>
+                    <p>
+                        {% for entry in daily_result.data.fixed_entries %}
+                            {% if entry.released %}
+                                <span class="badge">{{ entry.seat.code }} - {{ entry.student.full_name }}</span>
+                            {% endif %}
+                        {% empty %}
+                            Nenhuma ausencia registrada para liberar vaga.
+                        {% endfor %}
+                    </p>
+                </article>
+            </section>
+        {% endif %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Lista diaria | Transporte Universitario{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title="Lista diaria da rota" description="Filtre por rota e data para gerar a lista operacional do dia." %}
+
+    <section class="panel">
+        <form method="get" class="form-layout">
+            {% include "transporte/shared/form_fields.html" with form=form %}
+            <div class="action-row">
+                <button type="submit">Gerar lista</button>
+            </div>
+        </form>
+    </section>
+
+    {% if daily_result and daily_result.ok %}
+        <section class="page-header" style="margin-top: 1.5rem;">
+            <div>
+                <h2>{{ daily_result.data.route.name }}</h2>
+                <p>Data da operacao: {{ daily_result.data.date|date:"d/m/Y" }}</p>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            {% for label, total in daily_summary_cards %}
+                <article class="stat-card">
+                    <span class="badge badge-muted">{{ label }}</span>
+                    <strong>{{ total }}</strong>
+                </article>
+            {% endfor %}
+        </section>
+
+        <section class="panel" style="margin-top: 1.5rem;">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome do aluno</th>
+                            <th>Tipo</th>
+                            <th>Assento</th>
+                            <th>Parada</th>
+                            <th>Horario</th>
+                            <th>Rota</th>
+                            <th>Status do dia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in daily_result.data.daily_entries %}
+                            <tr>
+                                <td>{{ entry.student.full_name }}</td>
+                                <td>{{ entry.student_type }}</td>
+                                <td>{{ entry.seat.code }}</td>
+                                <td>{{ entry.stop.name|default:"-" }}</td>
+                                <td>{{ entry.stop_time|default:"-" }}</td>
+                                <td>{{ entry.route.name }}</td>
+                                <td><span class="badge badge-success">{{ entry.day_status }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    Nenhum aluno previsto para esta rota nesta data.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% elif form.is_bound %}
+        <section class="panel" style="margin-top: 1.5rem;">
+            <p class="empty-state">Nao foi possivel gerar a lista com os filtros informados.</p>
+        </section>
+    {% endif %}
+{% endblock %}

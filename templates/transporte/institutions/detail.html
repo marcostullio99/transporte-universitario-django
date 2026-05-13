@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{{ institution }} | Instituicoes{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title=institution.name description="Detalhes da instituicao cadastrada." %}
+    <section class="panel detail-grid">
+        <dl class="detail-list">
+            <div><dt>Nome</dt><dd>{{ institution.name }}</dd></div>
+            <div><dt>Nome curto</dt><dd>{{ institution.short_name|default:"-" }}</dd></div>
+            <div><dt>Cidade</dt><dd>{{ institution.city }}</dd></div>
+            <div><dt>Status</dt><dd>{% if institution.is_active %}Ativa{% else %}Inativa{% endif %}</dd></div>
+        </dl>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{% url 'transporte:institution_list' %}">Voltar</a>
+            <a class="btn btn-primary" href="{% url 'transporte:institution_update' institution.pk %}">Editar</a>
+            <a class="btn btn-danger" href="{% url 'transporte:institution_delete' institution.pk %}">Excluir</a>
+        </div>
+    </section>
+{% endblock %}

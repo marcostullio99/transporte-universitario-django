@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Início | Transporte Universitário{% endblock %}
+
+{% block content %}
+<section class="hero-card hero-dashboard">
+    <div class="hero-copy">
+        <span class="eyebrow">Central de operação</span>
+        <h2>{{ titulo }}</h2>
+        {% if descricao %}
+            <p>{{ descricao }}</p>
+        {% endif %}
+        <div class="date-chip">Hoje: {{ today|date:"d/m/Y" }}</div>
+
+        <div class="action-row">
+            <a class="btn btn-primary" href="{% url 'transporte:student_list' %}">Gerenciar alunos</a>
+            <a class="btn btn-secondary" href="{% url 'transporte:daily_route_list' %}">Lista diária</a>
+            <a class="btn btn-secondary" href="{% url 'transporte:sporadic_booking_create' %}">Nova reserva</a>
+            <a class="btn btn-secondary" href="{% url 'transporte:seat_list' %}">Mapa de assentos</a>
+        </div>
+    </div>
+
+</section>
+
+<section class="operation-grid" aria-label="Resumo operacional de hoje">
+    {% for label, total, hint in operation_cards %}
+        <article class="operation-card">
+            <span>{{ label }}</span>
+            <strong>{{ total }}</strong>
+            <p>{{ hint }}</p>
+        </article>
+    {% endfor %}
+</section>
+
+<section class="stats-grid">
+    {% for nome, total in resumo %}
+        <article class="stat-card">
+            <span class="badge badge-muted">{{ nome }}</span>
+            <strong>{{ total }}</strong>
+        </article>
+    {% endfor %}
+</section>
+
+<section class="feature-grid">
+    <article class="feature-card">
+        <h3>Cadastros principais</h3>
+        <p>Instituições, rotas, paradas e alunos com visual consistente e leitura objetiva para o time.</p>
+    </article>
+    <article class="feature-card">
+        <h3>Controle de assentos</h3>
+        <p>Acompanhe assentos ativos, distribuição por duplas e alterações de status com rapidez.</p>
+    </article>
+    <article class="feature-card">
+        <h3>Rotina diária</h3>
+        <p>Abra lista da rota do dia, registre reservas esporádicas e monitore ocupação de forma simples.</p>
+    </article>
+</section>
+{% endblock %}

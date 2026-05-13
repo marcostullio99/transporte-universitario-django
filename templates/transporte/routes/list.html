@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Rotas | Transporte Universitario{% endblock %}
+
+{% block content %}
+    {% url 'transporte:route_create' as route_create_url %}
+    {% include "transporte/includes/page_header.html" with title="Rotas" description="Cadastre e acompanhe as rotas do transporte." action_url=route_create_url action_label="Nova rota" %}
+    <section class="panel">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Codigo</th>
+                        <th>Turno</th>
+                        <th>Destino</th>
+                        <th>Status</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for route in routes %}
+                        <tr>
+                            <td>{{ route.name }}</td>
+                            <td>{{ route.code }}</td>
+                            <td>{{ route.get_shift_display }}</td>
+                            <td>{{ route.destination }}</td>
+                            <td>{% if route.is_active %}<span class="badge badge-success">Ativa</span>{% else %}<span class="badge badge-muted">Inativa</span>{% endif %}</td>
+                            <td class="action-row">
+                                <a href="{% url 'transporte:route_detail' route.pk %}">Detalhes</a>
+                                <a href="{% url 'transporte:route_update' route.pk %}">Editar</a>
+                                <a href="{% url 'transporte:route_delete' route.pk %}">Excluir</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="empty-state">Nenhuma rota cadastrada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

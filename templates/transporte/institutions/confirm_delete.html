@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir instituicao{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title="Excluir instituicao" description="Confirme a exclusao do registro abaixo." %}
+    <section class="panel">
+        <p>Tem certeza que deseja excluir a instituicao <strong>{{ object }}</strong>?</p>
+        <form method="post" class="action-row">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger">Confirmar exclusao</button>
+            <a class="btn btn-secondary" href="{% url 'transporte:institution_list' %}">Cancelar</a>
+        </form>
+    </section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir assento fixo{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title="Excluir assento fixo" description="Confirme a exclusao do vinculo de assento fixo." %}
+    <section class="panel">
+        <p>Tem certeza que deseja excluir o assento fixo <strong>{{ object }}</strong>?</p>
+        <form method="post" class="action-row">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger">Confirmar exclusao</button>
+            <a class="btn btn-secondary" href="{% url 'transporte:fixed_seat_assignment_list' %}">Cancelar</a>
+        </form>
+    </section>
+{% endblock %}

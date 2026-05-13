@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ stop }} | Paradas{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title=stop.name description="Detalhes da parada cadastrada." %}
+    <section class="panel detail-grid">
+        <dl class="detail-list">
+            <div><dt>Rota</dt><dd>{{ stop.route }}</dd></div>
+            <div><dt>Ordem</dt><dd>{{ stop.sequence }}</dd></div>
+            <div><dt>Endereco</dt><dd>{{ stop.address|default:"-" }}</dd></div>
+            <div><dt>Referencia</dt><dd>{{ stop.reference|default:"-" }}</dd></div>
+            <div><dt>Status</dt><dd>{% if stop.is_active %}Ativa{% else %}Inativa{% endif %}</dd></div>
+        </dl>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{% url 'transporte:stop_list' %}">Voltar</a>
+            <a class="btn btn-primary" href="{% url 'transporte:stop_update' stop.pk %}">Editar</a>
+            <a class="btn btn-danger" href="{% url 'transporte:stop_delete' stop.pk %}">Excluir</a>
+        </div>
+    </section>
+{% endblock %}

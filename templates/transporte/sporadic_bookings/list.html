@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Reservas esporadicas | Transporte Universitario{% endblock %}
+
+{% block content %}
+    {% url 'transporte:sporadic_booking_create' as sporadic_booking_create_url %}
+    {% include "transporte/includes/page_header.html" with title="Reservas esporadicas" description="Acompanhe e cancele reservas feitas por alunos esporadicos." action_url=sporadic_booking_create_url action_label="Nova reserva" %}
+    <section class="panel">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Aluno</th>
+                        <th>Rota</th>
+                        <th>Assento</th>
+                        <th>Origem da vaga</th>
+                        <th>Status</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.date|date:"d/m/Y" }}</td>
+                            <td>{{ booking.student }}</td>
+                            <td>{{ booking.route }}</td>
+                            <td>{{ booking.seat.code }}</td>
+                            <td>{{ booking.get_booking_type_display }}</td>
+                            <td>
+                                {% if booking.status == "booked" %}
+                                    <span class="badge badge-success">Reservada</span>
+                                {% elif booking.status == "cancelled" %}
+                                    <span class="badge badge-muted">Cancelada</span>
+                                {% else %}
+                                    <span class="badge badge-muted">{{ booking.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="action-row">
+                                {% if booking.status != "cancelled" %}
+                                    <form method="post" action="{% url 'transporte:sporadic_booking_cancel' booking.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger">Cancelar</button>
+                                    </form>
+                                {% else %}
+                                    <span class="badge badge-muted">Sem acao</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" class="empty-state">Nenhuma reserva esporadica cadastrada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

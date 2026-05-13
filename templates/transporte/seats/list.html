@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Assentos | Transporte Universitario{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title="Assentos" description="Visualize os assentos cadastrados e ajuste apenas o status quando necessario." %}
+    <section class="panel seat-board">
+        <div class="seat-board-header">
+            <div>
+                <h3>Mapa dos 42 assentos</h3>
+                <p>Distribuicao visual das 21 duplas do onibus.</p>
+            </div>
+            <div class="seat-legend">
+                <span class="badge badge-success">Ativo</span>
+                <span class="badge badge-muted">Inativo</span>
+            </div>
+        </div>
+        <div class="seat-map">
+            {% for seat in seats %}
+                <article class="seat-item {% if seat.is_active %}seat-item-active{% else %}seat-item-inactive{% endif %}">
+                    <span class="seat-code">{{ seat.code }}</span>
+                    <span class="seat-meta">Dupla {{ seat.pair_number }}</span>
+                    <span class="seat-meta">{{ seat.get_position_display }}</span>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Codigo</th>
+                        <th>Dupla</th>
+                        <th>Lado</th>
+                        <th>Posicao</th>
+                        <th>Status</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for seat in seats %}
+                        <tr>
+                            <td>{{ seat.code }}</td>
+                            <td>{{ seat.pair_number }}</td>
+                            <td>{{ seat.get_side_display }}</td>
+                            <td>{{ seat.get_position_display }}</td>
+                            <td>{% if seat.is_active %}<span class="badge badge-success">Ativo</span>{% else %}<span class="badge badge-muted">Inativo</span>{% endif %}</td>
+                            <td class="action-row">
+                                <a href="{% url 'transporte:seat_update' seat.pk %}">Editar status</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="empty-state">Nenhum assento cadastrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

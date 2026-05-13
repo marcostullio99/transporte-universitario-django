@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Alunos | Transporte Universitário{% endblock %}
+
+{% block content %}
+    {% url 'transporte:student_create' as student_create_url %}
+    {% include "transporte/includes/page_header.html" with title="Alunos" description="Cadastre e encontre alunos fixos ou esporádicos vinculados ao transporte." action_url=student_create_url action_label="Novo aluno" %}
+
+    <section class="panel filter-panel" aria-label="Filtros de alunos">
+        <form class="filter-form" method="get">
+            <div class="field-group">
+                <label for="student-search">Buscar</label>
+                <input id="student-search" type="search" name="q" value="{{ filters.q }}" placeholder="Nome, matrícula, telefone ou e-mail">
+            </div>
+
+            <div class="field-group">
+                <label for="student-type">Tipo</label>
+                <select id="student-type" name="type">
+                    <option value="">Todos</option>
+                    {% for value, label in student_type_choices %}
+                        <option value="{{ value }}" {% if filters.type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field-group">
+                <label for="student-approved">Aprovação</label>
+                <select id="student-approved" name="approved">
+                    <option value="">Todos</option>
+                    <option value="yes" {% if filters.approved == "yes" %}selected{% endif %}>Aprovados</option>
+                    <option value="no" {% if filters.approved == "no" %}selected{% endif %}>Pendentes</option>
+                </select>
+            </div>
+
+            <div class="field-group">
+                <label for="student-route">Rota</label>
+                <select id="student-route" name="route">
+                    <option value="">Todas</option>
+                    {% for route in routes %}
+                        <option value="{{ route.pk }}" {% if filters.route == route.pk|stringformat:"s" %}selected{% endif %}>{{ route }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit">Filtrar</button>
+                {% if has_filters %}
+                    <a class="btn btn-secondary" href="{% url 'transporte:student_list' %}">Limpar</a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="table-toolbar">
+            <strong>{{ students|length }} aluno{{ students|length|pluralize }}</strong>
+            {% if has_filters %}
+                <span class="badge badge-contrast">Resultado filtrado</span>
+            {% endif %}
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Matrícula</th>
+                        <th>Tipo</th>
+                        <th>Aprovado</th>
+                        <th>Instituição</th>
+                        <th>Rota</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>{{ student.full_name }}</td>
+                            <td>{{ student.registration_number }}</td>
+                            <td>{{ student.get_student_type_display }}</td>
+                            <td>{% if student.is_approved %}<span class="badge badge-success">Sim</span>{% else %}<span class="badge badge-warning">Pendente</span>{% endif %}</td>
+                            <td>{{ student.institution }}</td>
+                            <td>{{ student.route }}</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn-table" href="{% url 'transporte:student_detail' student.pk %}">Ver</a>
+                                    <a class="btn btn-table" href="{% url 'transporte:student_update' student.pk %}">Editar</a>
+                                    <a class="btn btn-table btn-table-danger" href="{% url 'transporte:student_delete' student.pk %}">Excluir</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" class="empty-state">Nenhum aluno encontrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

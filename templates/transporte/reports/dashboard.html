@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Relatorios | Transporte Universitario{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title="Relatorios administrativos" description="Consulte indicadores de ocupacao, cadastro, ausencias e documentacao." %}
+
+    <section class="panel">
+        <form method="get" class="form-layout">
+            {% include "transporte/shared/form_fields.html" with form=form %}
+            <div class="action-row">
+                <button type="submit">Gerar relatorios</button>
+            </div>
+        </form>
+    </section>
+
+    {% if report_result and report_result.ok %}
+        <section class="stats-grid" style="margin-top: 1.5rem;">
+            {% for label, total in summary_cards %}
+                <article class="stat-card">
+                    <span class="badge badge-muted">{{ label }}</span>
+                    <strong>{{ total }}</strong>
+                </article>
+            {% endfor %}
+        </section>
+
+        <section class="hero-grid" style="margin-top: 1.5rem;">
+            <article class="panel">
+                <h3>1. Ocupacao por rota e data</h3>
+                {% if occupancy_result and occupancy_result.ok %}
+                    <p>
+                        {{ occupancy_result.data.route.name }} em
+                        {{ occupancy_result.data.date|date:"d/m/Y" }}
+                    </p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Aluno</th>
+                                    <th>Tipo</th>
+                                    <th>Assento</th>
+                                    <th>Parada</th>
+                                    <th>Status do dia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in occupancy_result.data.daily_entries %}
+                                    <tr>
+                                        <td>{{ entry.student.full_name }}</td>
+                                        <td>{{ entry.student_type }}</td>
+                                        <td>{{ entry.seat.code }}</td>
+                                        <td>{{ entry.stop.name|default:"-" }}</td>
+                                        <td>{{ entry.day_status }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr><td colspan="5" class="empty-state">Nenhuma ocupacao encontrada para os filtros de rota e data.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>Selecione rota e data de ocupacao para visualizar este relatorio.</p>
+                {% endif %}
+            </article>
+
+            <article class="panel">
+                <h3>2. Quantidade de alunos fixed vs sporadic</h3>
+                <div class="detail-list">
+                    <div><dt>Fixed</dt><dd>{{ report_result.data.summary.fixed_students_total }}</dd></div>
+                    <div><dt>Sporadic</dt><dd>{{ report_result.data.summary.sporadic_students_total }}</dd></div>
+                </div>
+            </article>
+        </section>
+
+        <section class="panel" style="margin-top: 1.5rem;">
+            <h3>3. Ausencias por periodo</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Aluno</th>
+                            <th>Rota</th>
+                            <th>Status</th>
+                            <th>Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for absence in report_result.data.absence_details %}
+                            <tr>
+                                <td>{{ absence.date|date:"d/m/Y" }}</td>
+                                <td>{{ absence.student.full_name }}</td>
+                                <td>{{ absence.student.route.name }}</td>
+                                <td>{{ absence.get_status_display }}</td>
+                                <td>{{ absence.reason|default:"-" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="empty-state">Nenhuma ausencia encontrada no periodo.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" style="margin-top: 1.5rem;">
+            <h3>4. Vagas liberadas por ausencia no periodo</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Aluno</th>
+                            <th>Rota</th>
+                            <th>Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for absence in report_result.data.released_absences %}
+                            <tr>
+                                <td>{{ absence.date|date:"d/m/Y" }}</td>
+                                <td>{{ absence.student.full_name }}</td>
+                                <td>{{ absence.student.route.name }}</td>
+                                <td>{{ absence.reason|default:"-" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="empty-state">Nenhuma vaga foi liberada por ausencia no periodo.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" style="margin-top: 1.5rem;">
+            <h3>5. Alunos com cadastro pendente</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Status</th>
+                            <th>Aprovado</th>
+                            <th>Parada principal</th>
+                            <th>Rota</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in report_result.data.pending_students %}
+                            <tr>
+                                <td>{{ student.full_name }}</td>
+                                <td>{{ student.get_status_display }}</td>
+                                <td>{% if student.is_approved %}Sim{% else %}Nao{% endif %}</td>
+                                <td>{{ student.primary_stop|default:"-" }}</td>
+                                <td>{{ student.route.name }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="empty-state">Nenhum cadastro pendente encontrado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" style="margin-top: 1.5rem;">
+            <h3>6. Alunos com documentos pendentes ou invalidos</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Matricula</th>
+                            <th>Pendencias</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in report_result.data.invalid_document_students %}
+                            <tr>
+                                <td>{{ item.student.full_name }}</td>
+                                <td>{{ item.student.registration_number }}</td>
+                                <td>
+                                    {% for field, errors in item.errors.items %}
+                                        {% for error in errors %}
+                                            <span class="badge">{{ error }}</span>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="empty-state">Nenhum aluno com documentos pendentes ou invalidos.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% elif form.is_bound %}
+        <section class="panel" style="margin-top: 1.5rem;">
+            <p class="empty-state">Nao foi possivel gerar os relatorios com os filtros informados.</p>
+        </section>
+    {% endif %}
+{% endblock %}

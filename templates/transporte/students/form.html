@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Editar aluno{% else %}Novo aluno{% endif %}{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title=form.instance.pk|yesno:"Editar aluno,Novo aluno" description="Preencha os dados academicos e de rota do aluno." %}
+    <section class="panel">
+        <form method="post" class="form-layout">
+            {% csrf_token %}
+            {% include "transporte/shared/form_fields.html" %}
+            <div class="action-row">
+                <button type="submit">Salvar</button>
+                <a class="btn btn-secondary" href="{% url 'transporte:student_list' %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

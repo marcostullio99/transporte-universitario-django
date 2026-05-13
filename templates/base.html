@@ -1,0 +1,70 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Transporte Universitário{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=20260513-01">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="site-header">
+            <div class="container">
+                <div class="brand-row">
+                    <div class="brand-column">
+                        <span class="eyebrow">Enhenheiro Navarro - MG</span>
+                        <a class="brand-link" href="{% url 'transporte:home' %}">
+                            <h1 class="brand">Avança Navarro Transporte Universitário</h1>
+                        </a>
+                        <p class="subtitle">
+                            Gestão de alunos
+                        </p>
+                    </div>
+
+                    <aside class="header-card">
+                        <span class="badge badge-contrast">Acesso restrito</span>
+                        <strong>Administrador</strong>
+                        <p>
+                            Entre no painel administrativo para gerenciar o sistema.
+                        </p>
+                        <a class="btn btn-primary" href="/admin/">Login ADM</a>
+                    </aside>
+                </div>
+
+                <nav class="main-nav" aria-label="Navegacao principal">
+                    <a href="{% url 'transporte:home' %}">Início</a>
+                    <a class="nav-primary" href="{% url 'transporte:daily_route_list' %}">Lista diária</a>
+                    <a class="nav-primary" href="{% url 'transporte:sporadic_booking_create' %}">Nova reserva</a>
+                    <a href="{% url 'transporte:student_list' %}">Alunos</a>
+                    <a href="{% url 'transporte:seat_list' %}">Assentos</a>
+                    <a href="{% url 'transporte:fixed_seat_assignment_list' %}">Assentos fixos</a>
+                    <a href="{% url 'transporte:route_list' %}">Rotas</a>
+                    <a href="{% url 'transporte:stop_list' %}">Paradas</a>
+                    <a href="{% url 'transporte:institution_list' %}">Instituições</a>
+                    <a href="{% url 'transporte:student_document_list' %}">Documentos</a>
+                    <a href="{% url 'transporte:admin_reports' %}">Relatórios</a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="container page-content">
+            {% if messages %}
+                <section class="messages" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="container">
+                <p>Avança Navarro Transporte Universitário - operação local e administrativa.</p>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

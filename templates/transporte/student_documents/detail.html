@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{{ document }} | Documentos{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title=document.student.full_name description="Detalhes do documento cadastrado." %}
+    <section class="panel detail-grid">
+        <dl class="detail-list">
+            <div><dt>Aluno</dt><dd>{{ document.student }}</dd></div>
+            <div><dt>Tipo</dt><dd>{{ document.get_document_type_display }}</dd></div>
+            <div><dt>Numero</dt><dd>{{ document.document_number|default:"-" }}</dd></div>
+            <div><dt>Emitido em</dt><dd>{{ document.issued_on|date:"d/m/Y"|default:"-" }}</dd></div>
+            <div><dt>Vence em</dt><dd>{{ document.expires_on|date:"d/m/Y"|default:"-" }}</dd></div>
+            <div><dt>Observacoes</dt><dd>{{ document.notes|default:"-" }}</dd></div>
+        </dl>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{% url 'transporte:student_document_list' %}">Voltar</a>
+            <a class="btn btn-primary" href="{% url 'transporte:student_document_update' document.pk %}">Editar</a>
+            <a class="btn btn-danger" href="{% url 'transporte:student_document_delete' document.pk %}">Excluir</a>
+        </div>
+    </section>
+{% endblock %}

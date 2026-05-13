@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{{ route }} | Rotas{% endblock %}
+
+{% block content %}
+    {% include "transporte/includes/page_header.html" with title=route.name description="Detalhes da rota cadastrada." %}
+    <section class="panel detail-grid">
+        <dl class="detail-list">
+            <div><dt>Nome</dt><dd>{{ route.name }}</dd></div>
+            <div><dt>Codigo</dt><dd>{{ route.code }}</dd></div>
+            <div><dt>Turno</dt><dd>{{ route.get_shift_display }}</dd></div>
+            <div><dt>Origem</dt><dd>{{ route.origin }}</dd></div>
+            <div><dt>Destino</dt><dd>{{ route.destination }}</dd></div>
+            <div><dt>Status</dt><dd>{% if route.is_active %}Ativa{% else %}Inativa{% endif %}</dd></div>
+        </dl>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{% url 'transporte:route_list' %}">Voltar</a>
+            <a class="btn btn-primary" href="{% url 'transporte:route_update' route.pk %}">Editar</a>
+            <a class="btn btn-danger" href="{% url 'transporte:route_delete' route.pk %}">Excluir</a>
+        </div>
+    </section>
+{% endblock %}
