@@ -76,13 +76,12 @@ run_project.bat
 
 ## Como Rodar no Windows
 
-Na pasta do projeto:
+Use Python 3.10 ou superior. Na pasta do projeto, execute no PowerShell:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver 127.0.0.1:8000
 ```
@@ -93,21 +92,21 @@ Depois acesse:
 http://127.0.0.1:8000/
 ```
 
-Também é possível iniciar pelo arquivo:
+Depois de instalar as dependências e aplicar as migrações, também é possível iniciar o servidor pelo arquivo:
 
 ```powershell
 .\run_project.bat
 ```
 
-## Como Popular Dados de Demonstração
+## Como Preparar os Assentos e os Dados de Demonstração
 
-Criar os 42 assentos padrão:
+Execute os comandos abaixo após `python manage.py migrate`. Para criar ou atualizar apenas os 42 assentos padrão:
 
 ```powershell
 python manage.py seed_seats
 ```
 
-Criar instituições, rotas, paradas, alunos e assentos fixos de exemplo:
+Para explorar o sistema com dados de exemplo, use um banco local dedicado à demonstração. O comando abaixo já carrega os assentos padrão e cria ou atualiza instituições, rotas, paradas, alunos e vínculos de assentos fixos de exemplo:
 
 ```powershell
 python manage.py seed_demo
