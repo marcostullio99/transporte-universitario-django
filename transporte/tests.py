@@ -1,8 +1,10 @@
 from datetime import date, timedelta
 
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
 
 from transporte.forms import SporadicBookingForm, StudentForm
 from transporte.models import (
@@ -408,6 +410,68 @@ class ServiceTests(BaseTransporteTestCase):
         self.assertEqual(daily_entries[0]["student"], sporadic_student)
         self.assertEqual(daily_entries[1]["student"], fixed_student)
         self.assertNotIn(absent_fixed_student, [entry["student"] for entry in daily_entries])
+
+
+class SporadicBookingCancellationTests(BaseTransporteTestCase):
+    def setUp(self):
+        super().setUp()
+        self.operator = get_user_model().objects.create_user(username="operador-teste")
+        self.client.force_login(self.operator)
+        student = self.create_student(
+            registration_number="2026021",
+            full_name="Estudante de teste",
+            student_type=Student.StudentType.OCCASIONAL,
+        )
+        self.booking = DailyBooking.objects.create(
+            student=student,
+            seat=self.seat_01a,
+            route=self.route,
+            date=date.today(),
+            booking_type=DailyBooking.BookingType.FREE,
+        )
+        self.cancel_url = reverse("transporte:sporadic_booking_cancel", args=[self.booking.pk])
+
+    def test_post_cancels_booking_releases_seat_and_records_operator(self):
+        available_seats, _ = get_daily_available_seats(
+            route=self.route, booking_date=self.booking.date
+        )
+        self.assertFalse(available_seats.filter(pk=self.seat_01a.pk).exists())
+
+        response = self.client.post(self.cancel_url)
+
+        self.assertRedirects(response, reverse("transporte:sporadic_booking_list"))
+        self.booking.refresh_from_db()
+        self.assertEqual(self.booking.status, DailyBooking.Status.CANCELLED)
+        available_seats, _ = get_daily_available_seats(
+            route=self.route, booking_date=self.booking.date
+        )
+        self.assertTrue(available_seats.filter(pk=self.seat_01a.pk).exists())
+        entry = AuditLog.objects.get(
+            entity="DailyBooking",
+            object_id=str(self.booking.pk),
+            action=AuditLog.Action.CANCELLATION,
+        )
+        self.assertEqual(entry.performed_by, self.operator.get_username())
+
+    def test_repeated_cancellation_records_only_one_audit_entry(self):
+        self.client.post(self.cancel_url)
+
+        response = self.client.post(self.cancel_url)
+
+        self.assertRedirects(response, reverse("transporte:sporadic_booking_list"))
+        entries = AuditLog.objects.filter(
+            entity="DailyBooking",
+            object_id=str(self.booking.pk),
+            action=AuditLog.Action.CANCELLATION,
+        )
+        self.assertEqual(entries.count(), 1)
+
+    def test_get_does_not_cancel_booking(self):
+        response = self.client.get(self.cancel_url)
+
+        self.assertEqual(response.status_code, 405)
+        self.booking.refresh_from_db()
+        self.assertEqual(self.booking.status, DailyBooking.Status.BOOKED)
 
 
 class FormValidationTests(BaseTransporteTestCase):
