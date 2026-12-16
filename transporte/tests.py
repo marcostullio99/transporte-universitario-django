@@ -18,6 +18,7 @@ from transporte.models import (
     StudentDocument,
 )
 from transporte.services.assign_fixed_seat import assign_fixed_seat
+from transporte.services.generate_admin_report import generate_admin_report
 from transporte.services.generate_daily_list import generate_daily_list
 from transporte.services.register_absence import register_absence
 from transporte.services.register_student import register_student
@@ -450,3 +451,71 @@ class FormValidationTests(BaseTransporteTestCase):
 
         self.assertFalse(form.is_valid())
         self.assertIn("route", form.errors)
+
+
+class AdminReportTests(BaseTransporteTestCase):
+    def test_report_filters_bookings_by_period_and_counts_distinct_seats(self):
+        student = self.create_student(
+            registration_number="2026030",
+            full_name="Estudante de teste",
+            student_type=Student.StudentType.OCCASIONAL,
+        )
+        start_date = date(2026, 5, 11)
+        end_date = start_date + timedelta(days=1)
+        for booking_date, seat, booking_type in (
+            (start_date, self.seat_01a, DailyBooking.BookingType.FREE),
+            (end_date, self.seat_01a, DailyBooking.BookingType.RELEASED),
+            (end_date + timedelta(days=1), self.seat_01b, DailyBooking.BookingType.FREE),
+        ):
+            DailyBooking.objects.create(
+                student=student,
+                seat=seat,
+                route=self.route,
+                date=booking_date,
+                booking_type=booking_type,
+            )
+
+        result = generate_admin_report(start_date=start_date, end_date=end_date)
+
+        self.assertTrue(result.ok)
+        summary = result.data["summary"]
+        self.assertEqual(summary["bookings_total"], 2)
+        self.assertEqual(summary["free_bookings_total"], 1)
+        self.assertEqual(summary["released_bookings_total"], 1)
+        (occupancy,) = result.data["route_occupancy"]
+        self.assertEqual(occupancy["route__id"], self.route.pk)
+        self.assertEqual(occupancy["occupied_seats"], 1)
+        self.assertEqual(occupancy["bookings_total"], 2)
+
+    def test_report_distinguishes_absences_from_seat_releases(self):
+        student = self.create_student(
+            registration_number="2026031",
+            full_name="Estudante de teste",
+            student_type=Student.StudentType.FIXED,
+        )
+        start_date = date(2026, 5, 11)
+        end_date = start_date + timedelta(days=2)
+        released = Absence.objects.create(
+            student=student,
+            date=start_date,
+            status=Absence.Status.CONFIRMED,
+            release_seat=True,
+        )
+        for absence_date, status, release_seat in (
+            (start_date + timedelta(days=1), Absence.Status.CANCELLED, True),
+            (end_date, Absence.Status.CONFIRMED, False),
+            (end_date + timedelta(days=1), Absence.Status.CONFIRMED, True),
+        ):
+            Absence.objects.create(
+                student=student,
+                date=absence_date,
+                status=status,
+                release_seat=release_seat,
+            )
+
+        result = generate_admin_report(start_date=start_date, end_date=end_date)
+
+        self.assertTrue(result.ok)
+        self.assertEqual(result.data["summary"]["absences_total"], 3)
+        self.assertEqual(result.data["summary"]["released_absences_total"], 1)
+        self.assertEqual(result.data["released_absences"], [released])
