@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
 
 from transporte.forms import SporadicBookingForm, StudentForm
 from transporte.models import (
@@ -18,6 +19,7 @@ from transporte.models import (
     StudentDocument,
 )
 from transporte.services.assign_fixed_seat import assign_fixed_seat
+from transporte.services.generate_admin_report import generate_admin_report
 from transporte.services.generate_daily_list import generate_daily_list
 from transporte.services.register_absence import register_absence
 from transporte.services.register_student import register_student
@@ -204,6 +206,72 @@ class ConstraintTests(BaseTransporteTestCase):
                     start_date=date.today(),
                     is_active=True,
                 )
+
+
+class AdminReportDocumentTests(BaseTransporteTestCase):
+    def test_expiring_documents_include_boundaries_and_order_by_date_and_name(self):
+        ana = self.create_student(
+            registration_number="2026040",
+            full_name="Ana Teste",
+            student_type=Student.StudentType.OCCASIONAL,
+        )
+        bia = self.create_student(
+            registration_number="2026041",
+            full_name="Bia Teste",
+            student_type=Student.StudentType.OCCASIONAL,
+        )
+        start_date = date(2026, 5, 11)
+        end_date = start_date + timedelta(days=2)
+        document_type = StudentDocument.DocumentType.PROOF_OF_ENROLLMENT
+        bia_last_day = StudentDocument.objects.create(
+            student=bia, document_type=document_type, expires_on=end_date
+        )
+        bia_first_day = StudentDocument.objects.create(
+            student=bia, document_type=document_type, expires_on=start_date
+        )
+        ana_last_day = StudentDocument.objects.create(
+            student=ana, document_type=document_type, expires_on=end_date
+        )
+        for expires_on in (start_date - timedelta(days=1), end_date + timedelta(days=1), None):
+            StudentDocument.objects.create(
+                student=ana, document_type=document_type, expires_on=expires_on
+            )
+
+        response = self.client.get(
+            reverse("transporte:admin_reports"),
+            {"start_date": start_date.isoformat(), "end_date": end_date.isoformat()},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].is_valid(), response.context["form"].errors)
+        report = response.context["report_result"]
+        self.assertTrue(report.ok)
+        self.assertEqual(
+            report.data["expiring_documents"],
+            [bia_first_day, ana_last_day, bia_last_day],
+        )
+
+    def test_expiring_documents_default_to_the_start_date(self):
+        student = self.create_student(
+            registration_number="2026042",
+            full_name="Estudante de teste",
+            student_type=Student.StudentType.OCCASIONAL,
+        )
+        start_date = date(2026, 5, 11)
+        document_type = StudentDocument.DocumentType.PROOF_OF_ENROLLMENT
+        due_on_start_date = StudentDocument.objects.create(
+            student=student, document_type=document_type, expires_on=start_date
+        )
+        StudentDocument.objects.create(
+            student=student,
+            document_type=document_type,
+            expires_on=start_date + timedelta(days=1),
+        )
+
+        report = generate_admin_report(start_date=start_date)
+
+        self.assertTrue(report.ok)
+        self.assertEqual(report.data["expiring_documents"], [due_on_start_date])
 
 
 class ServiceTests(BaseTransporteTestCase):
