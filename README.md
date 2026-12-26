@@ -113,6 +113,23 @@ Criar instituições, rotas, paradas, alunos e assentos fixos de exemplo:
 python manage.py seed_demo
 ```
 
+## Demonstração de uma vaga liberada por ausência
+
+Em um banco local de demonstração, siga [Como Rodar no Windows](#como-rodar-no-windows) para instalar as dependências e aplicar as migrações. No terminal do projeto, carregue os dados fictícios e crie uma conta para acessar o Django Admin.
+
+```powershell
+python manage.py seed_demo
+python manage.py createsuperuser
+python manage.py runserver 127.0.0.1:8000
+```
+
+1. Em `/lista-diaria/`, escolha a rota `MOC-N01` e uma data futura ainda sem registros. Clique em **Gerar lista** e confira que Ana Clara Souza aparece no assento `01A`.
+2. Entre em `/admin/` com a conta local. Abra `/admin/transporte/absence/add/`, selecione Ana Clara Souza e informe a mesma data. Escolha o status **Confirmada**, marque **Liberar assento** e salve.
+3. Em `/reservas-esporadicas/nova/`, selecione Carla Mendes Rocha e informe a mesma rota e data. Mantenha **Primeiro assento disponível** e clique em **Reservar vaga**. Na lista de reservas, confirme que Carla ficou no `01A`, com o tipo **Vaga liberada**.
+4. Gere novamente a lista diária para `MOC-N01` na mesma data. Carla deve aparecer no `01A` com o status **Reserva ativa**. O vínculo fixo de Ana continua cadastrado para os demais dias.
+
+Para repetir a demonstração, escolha outra data ainda sem registros.
+
 ## Testes
 
 Executar a suíte automatizada:
